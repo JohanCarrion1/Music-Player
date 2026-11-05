@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Mi Música</string>
+    <string name="music_library">Mi Música</string>
+    <string name="songs">Canciones</string>
+    <string name="playlists">Playlists</string>
+    <string name="search_placeholder">Buscar canciones, artistas, álbumes…</string>
+    <string name="permission_title">Acceso a tu música</string>
+    <string name="permission_message">Necesitamos permiso para leer los archivos de audio de tu almacenamiento y crear tu biblioteca.</string>
+    <string name="permission_action">Permitir acceso</string>
+    <string name="empty_library_title">No hay canciones</string>
+    <string name="empty_library_message">Añade archivos de música a tu dispositivo o concede el permiso de almacenamiento.</string>
+    <string name="empty_playlists_title">Sin playlists</string>
+    <string name="empty_playlists_message">Crea tu primera playlist para organizar tu música.</string>
+    <string name="new_playlist">Nueva playlist</string>
+    <string name="playlist_name_hint">Nombre de la playlist</string>
+    <string name="create">Crear</string>
+    <string name="cancel">Cancelar</string>
+    <string name="add_to_playlist">Añadir a playlist</string>
+    <string name="remove_from_playlist">Quitar de la playlist</string>
+    <string name="play_all">Reproducir todo</string>
+    <string name="delete_playlist">Eliminar playlist</string>
+    <string name="rename_playlist">Renombrar playlist</string>
+    <string name="save">Guardar</string>
+    <string name="songs_count">%1$d canciones</string>
+    <string name="loading">Cargando tu música…</string>
+</resources>
