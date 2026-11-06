@@ -178,7 +178,7 @@ private fun MusicPlayerContent(
                 onStartSleepTimer = viewModel::startSleepTimer,
                 onCancelSleepTimer = viewModel::cancelSleepTimer,
                 onToggleFavorite = viewModel::toggleFavorite,
-                onPlayQueueIndex = viewModel::playQueueIndex,
+                onPlayQueueItem = viewModel::playQueueIndex,
             )
         }
     } else {
