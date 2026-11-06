@@ -20,9 +20,9 @@ class MusicService : MediaSessionService() {
         setMediaNotificationProvider(
             DefaultMediaNotificationProvider.Builder(this)
                 .setChannelId("mi_musica_playback")
-                .setChannelName("Reproducción")
-                .setSmallIcon(R.drawable.ic_stat_music)
-                .build(),
+                .setChannelName(R.string.app_name)
+                .build()
+                .apply { setSmallIcon(R.drawable.ic_stat_music) },
         )
 
         super.onCreate()
