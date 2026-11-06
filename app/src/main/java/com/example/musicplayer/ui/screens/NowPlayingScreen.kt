@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.musicplayer.audiofx.AudioFxManager
+import com.example.musicplayer.R
 import com.example.musicplayer.data.Song
 import com.example.musicplayer.ui.theme.SpotifyBlack
 import com.example.musicplayer.ui.theme.SpotifyGreen
@@ -78,6 +79,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.window.Dialog
 import com.example.musicplayer.data.AlbumArtProvider
 import kotlinx.coroutines.Dispatchers
@@ -122,18 +124,18 @@ fun NowPlayingScreen(
     val duration = state.durationMs.coerceAtLeast(1L)
     val sliderValue = (dragPosition ?: state.positionMs.toFloat()).coerceIn(0f, duration.toFloat())
 
-    val bgColor = artColor?.let { lerp(Color(0xFF000000), it, 0.55f) } ?: Color(0xFF0A3F36)
+    val bgColor = artColor?.let { lerp(Color(0xFF161616), it, 0.22f) } ?: Color(0xFF161616)
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(bgColor, Color(0xFF050505)))),
+            .background(Color(0xFF0A0A0A)),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .systemBarsPadding()
-                .padding(horizontal = 24.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Row(
@@ -192,7 +194,40 @@ fun NowPlayingScreen(
                 }
             }
 
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(8.dp))
+
+            Surface(
+                shape = RoundedCornerShape(28.dp),
+                color = bgColor,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(20.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_stat_music),
+                    contentDescription = null,
+                    tint = SpotifyGreen,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = "Mi Música",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = Color(0xFF9E9E9E),
+                )
+            }
+
+            Spacer(Modifier.height(16.dp))
 
             Box(
                 modifier = Modifier
@@ -203,7 +238,7 @@ fun NowPlayingScreen(
                 NowPlayingArt(song)
             }
 
-            Spacer(Modifier.height(32.dp))
+            Spacer(Modifier.height(28.dp))
 
             Text(
                 text = song.title,
@@ -237,7 +272,7 @@ fun NowPlayingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 colors = SliderDefaults.colors(
                     thumbColor = Color.White,
-                    activeTrackColor = Color.White,
+                    activeTrackColor = SpotifyGreen,
                     inactiveTrackColor = Color(0xFF535353),
                 ),
             )
@@ -285,7 +320,7 @@ fun NowPlayingScreen(
                 Box(
                     modifier = Modifier
                         .size(72.dp)
-                        .background(Color.White, CircleShape),
+                        .background(SpotifyGreen, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     IconButton(onClick = onTogglePlay, modifier = Modifier.size(72.dp)) {
@@ -394,7 +429,11 @@ fun NowPlayingScreen(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(20.dp))
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
         }
     }
 
@@ -486,7 +525,7 @@ private fun NowPlayingArt(song: Song) {
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(20.dp)),
+                .clip(RoundedCornerShape(24.dp)),
             contentScale = ContentScale.Crop,
             fallback = ColorPainter(Color(0xFF333333)),
         )
@@ -495,7 +534,7 @@ private fun NowPlayingArt(song: Song) {
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(1f)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(RoundedCornerShape(24.dp))
                 .background(Color(0xFF333333)),
             contentAlignment = Alignment.Center,
         ) {
