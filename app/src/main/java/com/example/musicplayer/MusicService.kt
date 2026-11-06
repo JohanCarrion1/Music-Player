@@ -5,6 +5,7 @@ import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 import com.example.musicplayer.audiofx.AudioFxManager
@@ -16,6 +17,14 @@ class MusicService : MediaSessionService() {
     private var mediaSession: MediaSession? = null
 
     override fun onCreate() {
+        setMediaNotificationProvider(
+            DefaultMediaNotificationProvider.Builder(this)
+                .setChannelId("mi_musica_playback")
+                .setChannelName("Reproducción")
+                .setSmallIcon(R.drawable.ic_stat_music)
+                .build(),
+        )
+
         super.onCreate()
         val player = ExoPlayer.Builder(this)
             .setAudioAttributes(
