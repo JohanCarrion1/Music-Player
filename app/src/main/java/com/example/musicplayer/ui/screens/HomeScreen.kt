@@ -149,6 +149,7 @@ fun HomeScreen(
     var selectedPlaylist by remember { mutableStateOf<Playlist?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var searchOpen by remember { mutableStateOf(false) }
+    var settingsMenuOpen by remember { mutableStateOf(false) }
     var createDialogOpen by rememberSaveable { mutableStateOf(false) }
     var createForSongId by remember { mutableStateOf<Long?>(null) }
     var renameTarget by remember { mutableStateOf<Playlist?>(null) }
@@ -192,8 +193,19 @@ fun HomeScreen(
                 }) {
                     Icon(Icons.Rounded.Search, contentDescription = "Buscar", tint = Color.White)
                 }
-                IconButton(onClick = onOpenSettings) {
-                    Icon(Icons.Rounded.Settings, contentDescription = "Ajustes", tint = Color.White)
+                Box {
+                    IconButton(onClick = { settingsMenuOpen = true }) {
+                        Icon(Icons.Rounded.MoreVert, contentDescription = "Más opciones", tint = Color.White)
+                    }
+                    DropdownMenu(expanded = settingsMenuOpen, onDismissRequest = { settingsMenuOpen = false }) {
+                        DropdownMenuItem(
+                            text = { Text("Ajustes") },
+                            onClick = {
+                                settingsMenuOpen = false
+                                onOpenSettings()
+                            },
+                        )
+                    }
                 }
             }
             if (searchOpen) {
@@ -238,7 +250,7 @@ fun HomeScreen(
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
                     },
-                    text = { Text(stringResource(R.string.songs), modifier = Modifier.padding(horizontal = 4.dp)) },
+                    text = { Text("Videos", modifier = Modifier.padding(horizontal = 4.dp)) },
                 )
                 Tab(
                     selected = tab == 1,
@@ -253,7 +265,7 @@ fun HomeScreen(
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
                     },
-                    text = { Text("Álbumes", modifier = Modifier.padding(horizontal = 4.dp)) },
+                    text = { Text(stringResource(R.string.songs), modifier = Modifier.padding(horizontal = 4.dp)) },
                 )
                 Tab(
                     selected = tab == 2,
@@ -268,7 +280,7 @@ fun HomeScreen(
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
                     },
-                    text = { Text("Artistas", modifier = Modifier.padding(horizontal = 4.dp)) },
+                    text = { Text(stringResource(R.string.playlists), modifier = Modifier.padding(horizontal = 4.dp)) },
                 )
                 Tab(
                     selected = tab == 3,
@@ -283,7 +295,7 @@ fun HomeScreen(
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
                     },
-                    text = { Text("Videos", modifier = Modifier.padding(horizontal = 4.dp)) },
+                    text = { Text("Carpetas", modifier = Modifier.padding(horizontal = 4.dp)) },
                 )
                 Tab(
                     selected = tab == 4,
@@ -298,7 +310,7 @@ fun HomeScreen(
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
                     },
-                    text = { Text("Carpetas", modifier = Modifier.padding(horizontal = 4.dp)) },
+                    text = { Text("Artistas", modifier = Modifier.padding(horizontal = 4.dp)) },
                 )
                 Tab(
                     selected = tab == 5,
@@ -313,7 +325,7 @@ fun HomeScreen(
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
                     },
-                    text = { Text(stringResource(R.string.playlists), modifier = Modifier.padding(horizontal = 4.dp)) },
+                    text = { Text("Álbumes", modifier = Modifier.padding(horizontal = 4.dp)) },
                 )
             }
 
@@ -349,7 +361,19 @@ fun HomeScreen(
             }
 
             when (tab) {
-                0 -> Column {
+                0 -> SongsContent(
+                    state = state,
+                    songs = filteredVideos,
+                    onPlay = onPlayVideo,
+                    onAddToPlaylist = { playlist, song -> onAddToPlaylist(playlist.id, song.id) },
+                    onNewPlaylist = { song ->
+                        createForSongId = song.id
+                        createDialogOpen = true
+                    },
+                    onEditTags = onEditTags,
+                )
+
+                1 -> Column {
                     SortMenuRow(
                         current = sortCriterion,
                         onChange = { sortCriterion = it },
@@ -370,43 +394,27 @@ fun HomeScreen(
                     )
                 }
 
-                1 -> AlbumsContent(
+                2 -> PlaylistsContent(
                     state = state,
-                    songs = filtered,
-                    onPlay = onPlaySong,
-                    onAddToPlaylist = { playlist, song -> onAddToPlaylist(playlist.id, song.id) },
-                    onNewPlaylist = { song ->
-                        createForSongId = song.id
+                    selected = selectedPlaylist,
+                    onBack = { selectedPlaylist = null },
+                    onSelect = { selectedPlaylist = it },
+                    onPlay = { playlist, song -> onPlayPlaylist(playlist, song) },
+                    onNewPlaylist = {
+                        createForSongId = null
                         createDialogOpen = true
                     },
-                    onEditTags = onEditTags,
-                )
-
-                2 -> ArtistsContent(
-                    state = state,
-                    songs = filtered,
-                    onPlay = onPlaySong,
-                    onAddToPlaylist = { playlist, song -> onAddToPlaylist(playlist.id, song.id) },
-                    onNewPlaylist = { song ->
-                        createForSongId = song.id
-                        createDialogOpen = true
+                    onRename = { renameTarget = it },
+                    onDelete = { playlist -> onDeletePlaylist(playlist.id) },
+                    onRemoveFromPlaylist = { playlistId, songId ->
+                        onRemoveFromPlaylist(playlistId, songId)
                     },
-                    onEditTags = onEditTags,
+                    onReorderPlaylists = { ids -> onReorderPlaylists(ids) },
+                    onReorderPlaylist = { playlistId, ids -> onReorderPlaylist(playlistId, ids) },
+                    onImportPlaylist = { name, ids -> onImportPlaylist(name, ids) },
                 )
 
-                3 -> SongsContent(
-                    state = state,
-                    songs = filteredVideos,
-                    onPlay = onPlayVideo,
-                    onAddToPlaylist = { playlist, song -> onAddToPlaylist(playlist.id, song.id) },
-                    onNewPlaylist = { song ->
-                        createForSongId = song.id
-                        createDialogOpen = true
-                    },
-                    onEditTags = onEditTags,
-                )
-
-                4 -> FoldersContent(
+                3 -> FoldersContent(
                     state = state,
                     onPlayItem = { song ->
                         if (song.isVideo) onPlayVideo(song) else onPlaySong(song)
@@ -426,24 +434,28 @@ fun HomeScreen(
                     onRefresh = onRefresh,
                 )
 
-                else -> PlaylistsContent(
+                4 -> ArtistsContent(
                     state = state,
-                    selected = selectedPlaylist,
-                    onBack = { selectedPlaylist = null },
-                    onSelect = { selectedPlaylist = it },
-                    onPlay = { playlist, song -> onPlayPlaylist(playlist, song) },
-                    onNewPlaylist = {
-                        createForSongId = null
+                    songs = filtered,
+                    onPlay = onPlaySong,
+                    onAddToPlaylist = { playlist, song -> onAddToPlaylist(playlist.id, song.id) },
+                    onNewPlaylist = { song ->
+                        createForSongId = song.id
                         createDialogOpen = true
                     },
-                    onRename = { renameTarget = it },
-                    onDelete = { playlist -> onDeletePlaylist(playlist.id) },
-                    onRemoveFromPlaylist = { playlistId, songId ->
-                        onRemoveFromPlaylist(playlistId, songId)
+                    onEditTags = onEditTags,
+                )
+
+                else -> AlbumsContent(
+                    state = state,
+                    songs = filtered,
+                    onPlay = onPlaySong,
+                    onAddToPlaylist = { playlist, song -> onAddToPlaylist(playlist.id, song.id) },
+                    onNewPlaylist = { song ->
+                        createForSongId = song.id
+                        createDialogOpen = true
                     },
-                    onReorderPlaylists = { ids -> onReorderPlaylists(ids) },
-                    onReorderPlaylist = { playlistId, ids -> onReorderPlaylist(playlistId, ids) },
-                    onImportPlaylist = { name, ids -> onImportPlaylist(name, ids) },
+                    onEditTags = onEditTags,
                 )
             }
         }

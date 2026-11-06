@@ -227,6 +227,21 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         controller?.seekTo(positionMs.coerceAtLeast(0L))
     }
 
+    fun toggleFavorite(song: Song) {
+        val fav = _uiState.value.playlists.firstOrNull { it.name == "Favoritos" }
+        if (fav == null) {
+            createPlaylist("Favoritos", song.id)
+        } else if (song.id in fav.songIds) {
+            removeFromPlaylist(fav.id, song.id)
+        } else {
+            addToPlaylist(fav.id, song.id)
+        }
+    }
+
+    fun playQueueIndex(index: Int) {
+        controller?.seekTo(index, 0)
+    }
+
     fun toggleShuffle() {
         controller?.let {
             it.shuffleModeEnabled = !it.shuffleModeEnabled

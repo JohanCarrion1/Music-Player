@@ -177,6 +177,8 @@ private fun MusicPlayerContent(
                 onOpenLyrics = { showLyrics = true },
                 onStartSleepTimer = viewModel::startSleepTimer,
                 onCancelSleepTimer = viewModel::cancelSleepTimer,
+                onToggleFavorite = viewModel::toggleFavorite,
+                onPlayQueueIndex = viewModel::playQueueIndex,
             )
         }
     } else {
