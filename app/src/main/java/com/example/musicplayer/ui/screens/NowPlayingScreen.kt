@@ -272,7 +272,7 @@ fun NowPlayingScreen(
                 modifier = Modifier.fillMaxWidth(),
                 colors = SliderDefaults.colors(
                     thumbColor = Color.White,
-                    activeTrackColor = SpotifyGreen,
+                    activeTrackColor = artColor ?: SpotifyGreen,
                     inactiveTrackColor = Color(0xFF535353),
                 ),
             )

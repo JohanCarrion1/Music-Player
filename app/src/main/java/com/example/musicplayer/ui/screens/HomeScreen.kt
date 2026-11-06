@@ -198,6 +198,28 @@ fun HomeScreen(
                         Icon(Icons.Rounded.MoreVert, contentDescription = "Más opciones", tint = Color.White)
                     }
                     DropdownMenu(expanded = settingsMenuOpen, onDismissRequest = { settingsMenuOpen = false }) {
+                        listOf(
+                            "title" to "Ordenar por: Título",
+                            "artist" to "Ordenar por: Artista",
+                            "album" to "Ordenar por: Álbum",
+                            "recent" to "Ordenar por: Añadidos recientes",
+                            "dateAdded" to "Ordenar por: Fecha añadida",
+                        ).forEach { (key, name) ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        name,
+                                        color = if (sortCriterion == key) SpotifyGreen else MaterialTheme.colorScheme.onSurface,
+                                    )
+                                },
+                                leadingIcon = { Icon(Icons.Rounded.Sort, contentDescription = null) },
+                                onClick = {
+                                    sortCriterion = key
+                                    settingsMenuOpen = false
+                                },
+                            )
+                        }
+                        HorizontalDivider()
                         DropdownMenuItem(
                             text = { Text("Ajustes") },
                             onClick = {
@@ -339,13 +361,6 @@ fun HomeScreen(
 
             when (tab) {
                 0 -> Column {
-                    SortMenuRow(
-                        current = sortCriterion,
-                        onChange = { sortCriterion = it },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
                     SongsContent(
                         state = state,
                         songs = sortedSongs,
