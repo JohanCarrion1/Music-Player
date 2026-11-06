@@ -5,6 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -25,7 +29,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Compilar APK debug
-        run: ./gradlew assembleDebug --console=plain
+        run: ./gradlew assembleDebug --console=plain 2>&1 | tee gradle-output.txt
 
       - name: Subir APK
         uses: actions/upload-artifact@v4
@@ -33,3 +37,22 @@ jobs:
           name: MiMusica-debug
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+
+      - name: Reportar error en un issue
+        if: failure()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            let tail = '';
+            try {
+              const lines = fs.readFileSync('gradle-output.txt', 'utf8').split('\n');
+              tail = lines.slice(-250).join('\n');
+            } catch (e) { tail = 'No se pudo leer gradle-output.txt: ' + e.message; }
+            const body = 'Build fallido en commit ' + context.sha + '\n\n```\n' + tail + '\n```';
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: 'Build fallido: ' + context.sha.substring(0, 7),
+              body: body,
+            });
