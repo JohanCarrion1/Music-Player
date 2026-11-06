@@ -1,6 +1,8 @@
 package com.example.musicplayer
 
 import android.Manifest
+import android.content.Intent
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -11,8 +13,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -114,6 +119,7 @@ private fun MusicPlayerContent(
     var showLyrics by remember { mutableStateOf(false) }
     var editTarget by remember { mutableStateOf<Song?>(null) }
     var settingsOpen by rememberSaveable { mutableStateOf(false) }
+    var notifDenied by remember { mutableStateOf(false) }
 
     val audioPermission = if (Build.VERSION.SDK_INT >= 33) {
         Manifest.permission.READ_MEDIA_AUDIO
@@ -143,6 +149,38 @@ private fun MusicPlayerContent(
         ) {
             audioLauncher.launch(audioPermission)
         }
+        notifDenied = Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+    }
+
+    if (notifDenied) {
+        AlertDialog(
+            onDismissRequest = { notifDenied = false },
+            title = { Text("Activa las notificaciones") },
+            text = {
+                Text(
+                    "Para ver la canción en el panel de notificaciones y en el control de medios " +
+                        "de One UI (arriba y al deslizar), activa las notificaciones de Mi Música.",
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    notifDenied = false
+                    context.startActivity(
+                        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+                    )
+                }) {
+                    Text("Activar")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { notifDenied = false }) {
+                    Text("Ahora no")
+                }
+            },
+        )
     }
 
     val lyricsSong = state.currentSong
