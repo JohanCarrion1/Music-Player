@@ -148,6 +148,7 @@ fun HomeScreen(
     var tab by rememberSaveable { mutableStateOf(0) }
     var selectedPlaylist by remember { mutableStateOf<Playlist?>(null) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
+    var searchOpen by remember { mutableStateOf(false) }
     var createDialogOpen by rememberSaveable { mutableStateOf(false) }
     var createForSongId by remember { mutableStateOf<Long?>(null) }
     var renameTarget by remember { mutableStateOf<Playlist?>(null) }
@@ -185,11 +186,17 @@ fun HomeScreen(
                 color = Color.White,
                 modifier = Modifier.weight(1f),
             )
+                IconButton(onClick = {
+                    searchOpen = !searchOpen
+                    if (!searchOpen) searchQuery = ""
+                }) {
+                    Icon(Icons.Rounded.Search, contentDescription = "Buscar", tint = Color.White)
+                }
                 IconButton(onClick = onOpenSettings) {
                     Icon(Icons.Rounded.Settings, contentDescription = "Ajustes", tint = Color.White)
                 }
             }
-            Spacer(Modifier.height(8.dp))
+            if (searchOpen) {
             OutlinedTextField(
                 value = searchQuery,
                 onValueChange = { searchQuery = it },
@@ -209,6 +216,7 @@ fun HomeScreen(
                 ),
             )
             Spacer(Modifier.height(8.dp))
+            }
             ScrollableTabRow(
                 selectedTabIndex = tab,
                 edgePadding = 8.dp,
