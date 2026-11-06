@@ -105,6 +105,14 @@ import com.example.musicplayer.ui.theme.SpotifyBlack
 import com.example.musicplayer.ui.theme.SpotifyCard
 import com.example.musicplayer.ui.theme.SpotifyGreen
 import com.example.musicplayer.ui.theme.SpotifySurface
+import com.example.musicplayer.ui.theme.PaletteOne
+import com.example.musicplayer.ui.theme.PaletteTwo
+import com.example.musicplayer.ui.theme.PaletteThree
+import com.example.musicplayer.ui.theme.PaletteFour
+import com.example.musicplayer.ui.theme.PaletteFive
+import com.example.musicplayer.ui.util.formatDuration
+import com.example.musicplayer.viewmodel.PlayerUiState
+import kotlinx.coroutines.launch
 
 private val ArtPalettes = listOf(PaletteOne, PaletteTwo, PaletteThree, PaletteFour, PaletteFive)
 
@@ -529,7 +537,7 @@ private fun SortMenuRow(
         }
         if (open) {
             Popup(
-                position = SortMenuPosition,
+                popupPositionProvider = SortMenuPosition,
                 onDismissRequest = { open = false },
                 properties = PopupProperties(
                     focusable = true,

@@ -47,7 +47,7 @@ jobs:
             let tail = '';
             try {
               const lines = fs.readFileSync('gradle-output.txt', 'utf8').split('\n');
-              tail = lines.slice(-250).join('\n');
+              tail = lines.slice(-400).join('\n');
             } catch (e) { tail = 'No se pudo leer gradle-output.txt: ' + e.message; }
             const body = 'Build fallido en commit ' + context.sha + '\n\n```\n' + tail + '\n```';
             await github.rest.issues.create({
