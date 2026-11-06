@@ -250,7 +250,7 @@ fun HomeScreen(
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
                     },
-                    text = { Text("Videos", modifier = Modifier.padding(horizontal = 4.dp)) },
+                    text = { Text(stringResource(R.string.songs), modifier = Modifier.padding(horizontal = 4.dp)) },
                 )
                 Tab(
                     selected = tab == 1,
@@ -265,7 +265,7 @@ fun HomeScreen(
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
                     },
-                    text = { Text(stringResource(R.string.songs), modifier = Modifier.padding(horizontal = 4.dp)) },
+                    text = { Text(stringResource(R.string.playlists), modifier = Modifier.padding(horizontal = 4.dp)) },
                 )
                 Tab(
                     selected = tab == 2,
@@ -280,7 +280,7 @@ fun HomeScreen(
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
                     },
-                    text = { Text(stringResource(R.string.playlists), modifier = Modifier.padding(horizontal = 4.dp)) },
+                    text = { Text("Carpetas", modifier = Modifier.padding(horizontal = 4.dp)) },
                 )
                 Tab(
                     selected = tab == 3,
@@ -295,7 +295,7 @@ fun HomeScreen(
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
                     },
-                    text = { Text("Carpetas", modifier = Modifier.padding(horizontal = 4.dp)) },
+                    text = { Text("Artistas", modifier = Modifier.padding(horizontal = 4.dp)) },
                 )
                 Tab(
                     selected = tab == 4,
@@ -306,21 +306,6 @@ fun HomeScreen(
                     selectedContentColor = Color.Black,
                     unselectedContentColor = Color.White,
                     modifier = if (tab == 4) {
-                        Modifier.clip(RoundedCornerShape(50)).background(SpotifyGreen)
-                    } else {
-                        Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
-                    },
-                    text = { Text("Artistas", modifier = Modifier.padding(horizontal = 4.dp)) },
-                )
-                Tab(
-                    selected = tab == 5,
-                    onClick = {
-                        tab = 5
-                        selectedPlaylist = null
-                    },
-                    selectedContentColor = Color.Black,
-                    unselectedContentColor = Color.White,
-                    modifier = if (tab == 5) {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyGreen)
                     } else {
                         Modifier.clip(RoundedCornerShape(50)).background(SpotifyCard)
@@ -342,38 +327,18 @@ fun HomeScreen(
                 }
             }
 
-            val filteredVideos = remember(state.videos, searchQuery) {
-                if (searchQuery.isBlank()) {
-                    state.videos
-                } else {
-                    val q = searchQuery.trim().lowercase()
-                    state.videos.filter { it.title.lowercase().contains(q) }
-                }
-            }
-
             val sortedSongs = remember(filtered, sortCriterion) {
                 when (sortCriterion) {
                     "artist" -> filtered.sortedBy { it.artist.lowercase() }
                     "album" -> filtered.sortedBy { it.album.lowercase() }
                     "recent" -> filtered.sortedByDescending { it.dateAddedMs ?: 0L }
+                    "dateAdded" -> filtered.sortedBy { it.dateAddedMs ?: 0L }
                     else -> filtered.sortedBy { it.title.lowercase() }
                 }
             }
 
             when (tab) {
-                0 -> SongsContent(
-                    state = state,
-                    songs = filteredVideos,
-                    onPlay = onPlayVideo,
-                    onAddToPlaylist = { playlist, song -> onAddToPlaylist(playlist.id, song.id) },
-                    onNewPlaylist = { song ->
-                        createForSongId = song.id
-                        createDialogOpen = true
-                    },
-                    onEditTags = onEditTags,
-                )
-
-                1 -> Column {
+                0 -> Column {
                     SortMenuRow(
                         current = sortCriterion,
                         onChange = { sortCriterion = it },
@@ -394,7 +359,7 @@ fun HomeScreen(
                     )
                 }
 
-                2 -> PlaylistsContent(
+                1 -> PlaylistsContent(
                     state = state,
                     selected = selectedPlaylist,
                     onBack = { selectedPlaylist = null },
@@ -414,7 +379,7 @@ fun HomeScreen(
                     onImportPlaylist = { name, ids -> onImportPlaylist(name, ids) },
                 )
 
-                3 -> FoldersContent(
+                2 -> FoldersContent(
                     state = state,
                     onPlayItem = { song ->
                         if (song.isVideo) onPlayVideo(song) else onPlaySong(song)
@@ -434,7 +399,7 @@ fun HomeScreen(
                     onRefresh = onRefresh,
                 )
 
-                4 -> ArtistsContent(
+                3 -> ArtistsContent(
                     state = state,
                     songs = filtered,
                     onPlay = onPlaySong,
@@ -539,6 +504,7 @@ private fun SortMenuRow(
         "artist" -> "Artista"
         "album" -> "Álbum"
         "recent" -> "Añadidos recientes"
+        "dateAdded" -> "Fecha añadida"
         else -> "Título"
     }
     Box(modifier = modifier.zIndex(1000f)) {
@@ -577,6 +543,7 @@ private fun SortMenuRow(
                             "artist" to "Artista",
                             "album" to "Álbum",
                             "recent" to "Añadidos recientes",
+                            "dateAdded" to "Fecha añadida",
                         ).forEach { (key, name) ->
                             DropdownMenuItem(
                                 text = { Text(name) },
